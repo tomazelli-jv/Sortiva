@@ -1,0 +1,373 @@
+.show8 {
+  --line8: #39314d;
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at top right, #28164d, transparent 50%), #100e18;
+  padding: 0 max(14px, 3vw) 38px;
+  overflow-wrap: anywhere;
+  color: #faf9ff;
+}
+.show8 svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.show8 .bar8,
+.show8 .logo8,
+.tools8,
+.row8,
+.hero8,
+.ok8,
+.bad8,
+.show8 a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bar8 {
+  height: 72px;
+  max-width: 1340px;
+  margin: auto;
+}
+.logo8 {
+  font-weight: 800;
+  font-size: 24px;
+  margin-right: auto;
+  letter-spacing: -1px;
+}
+.logo8 svg {
+  color: #bb8aff;
+  width: 29px;
+  height: 29px;
+}
+.show8 a {
+  color: #d1bbff;
+  text-decoration: none;
+  font-weight: 600;
+}
+.wrap8 {
+  max-width: 1110px;
+  margin: 24px auto;
+}
+.show8 small {
+  color: #bda2ff;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+.show8 h1,
+.show8 h2 {
+  margin: 12px 0 22px;
+  letter-spacing: -0.6px;
+}
+.show8 h1 {
+  font-size: clamp(26px, 3.3vw, 48px);
+}
+.show8 h2 {
+  font-size: 21px;
+}
+.show8 p {
+  color: #c4bed6;
+  line-height: 1.5;
+}
+.panel8 {
+  background: #1c1928;
+  border: 1px solid var(--line8);
+  border-radius: 20px;
+  padding: clamp(16px, 2vw, 32px);
+  margin: 14px auto;
+  min-width: 0;
+  box-shadow: 0 10px 40px #07031626;
+}
+.hero8 {
+  gap: 22px;
+}
+.prize8 {
+  background: center/cover;
+  width: 108px;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 16px;
+}
+.hero8 p,
+.hero8 h2 {
+  margin: 7px 0;
+}
+.split8 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.split8 > .panel8 {
+  width: 100%;
+}
+.row8 {
+  justify-content: space-between;
+  color: #c4bed6;
+  padding: 9px 0;
+  border-top: 1px solid var(--line8);
+  font-size: 14px;
+}
+.row8 strong {
+  color: white;
+  font-size: 16px;
+}
+.ok8,
+.bad8 {
+  padding: 9px 0;
+}
+.ok8 svg {
+  color: #53ddb7;
+}
+.bad8,
+.show8 [role="alert"] {
+  color: #ffac8c;
+}
+.split8 button {
+  margin-top: 14px;
+  width: 100%;
+}
+.tools8 {
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.tools8 input,
+.tools8 select {
+  width: auto;
+  max-width: 100%;
+  background: #12111c;
+  border: 1px solid #48405a;
+  color: white;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 0;
+}
+.scroll8 {
+  overflow: auto;
+}
+.people8 table {
+  width: 100%;
+  white-space: nowrap;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+.people8 th,
+.people8 td {
+  border-bottom: 1px solid var(--line8);
+  padding: 13px;
+}
+.people8 th {
+  color: #c3b8d8;
+}
+.people8 details p {
+  white-space: normal;
+  max-width: 260px;
+}
+.show8 summary {
+  cursor: pointer;
+  color: #c6a7ff;
+}
+.live8 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 12px 12px;
+  background: radial-gradient(
+    ellipse at 50% 54%,
+    #4c247c 0%,
+    #211239 43%,
+    #100e18 78%
+  );
+}
+.live8 .bar8 {
+  width: 100%;
+  margin: 0 auto;
+  height: clamp(50px, 7vh, 86px);
+}
+.live8 .bar8 button {
+  padding: 8px 11px;
+  background: #17112480;
+}
+.bar8 input[type="range"] {
+  max-width: 90px;
+  width: 14vw;
+  padding: 0;
+  margin: 0;
+  accent-color: #b898ff;
+}
+.title8 {
+  font-size: clamp(13px, 1.6vmin, 22px);
+  color: #d9ccf5;
+  text-align: center;
+}
+.title8 strong {
+  display: inline;
+  color: #ffda89;
+  margin-right: 10px;
+}
+.live8 .stage8 {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+}
+.stage8 .rim {
+  width: min(87vw, 61dvh, 1060px);
+  padding: min(1vw, 0.9dvh);
+  margin: 4.2dvh auto 0;
+  box-shadow:
+    0 0 50px #b47aff47,
+    0 15px 35px #070313ac;
+}
+.stage8 .hub svg {
+  width: 46%;
+  height: 46%;
+}
+.candidate8,
+.number8 {
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 96%;
+  font-size: clamp(24px, 5.3vmin, 86px);
+  height: 1.12em;
+}
+.number8 {
+  font-size: clamp(21px, 3.4vmin, 57px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  color: #d2b5ff;
+}
+.stopped8 .candidate8,
+.stopped8 .number8,
+.gold8 {
+  color: #ffda88;
+}
+.stage8 p {
+  font-size: clamp(12px, 1.65vmin, 20px);
+  margin: 1.6dvh 0 0;
+}
+.start8 {
+  margin: auto;
+  padding: 14px 32px;
+}
+.count8:not(:empty),
+.curtain8 {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0b051987;
+  z-index: 4;
+  font-weight: 900;
+  font-size: min(12vw, 130px);
+  color: #ffe2a6;
+  text-shadow: 0 4px 40px #371171;
+}
+.curtain8 {
+  font:
+    16px Arial,
+    sans-serif;
+  color: #faf9ff;
+  text-shadow: none;
+  position: fixed;
+  overflow: auto;
+  background: #10091af0;
+  animation: enter8 0.42s ease-out;
+  display: flex;
+  padding: 15px;
+}
+.result8 {
+  width: min(650px, 100%);
+  margin: auto;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: radial-gradient(ellipse at top, #392059, #1d172b 75%);
+  border-color: #806095;
+}
+.result8 .prize8 {
+  margin: 0 auto 18px;
+}
+.result8 h2,
+.result8 small,
+.result8 .tools8,
+.result8 a {
+  justify-content: center;
+}
+.result8 h1 {
+  margin-bottom: 8px;
+}
+.result8 button,
+.result8 details {
+  margin: 18px auto 0;
+}
+.gold8 {
+  font-size: clamp(29px, 4vw, 58px);
+  font-weight: 800;
+}
+.result8 code {
+  color: #c3bad6;
+}
+.wrap8 > .result8 {
+  margin: 25px auto;
+}
+.show8 button:disabled {
+  opacity: 0.5;
+}
+@keyframes enter8 {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (max-width: 710px) {
+  .split8 {
+    display: block;
+  }
+  .bar8,
+  .show8 .logo8 {
+    gap: 5px;
+  }
+  .show8 .logo8 {
+    font-size: 18px;
+  }
+  .show8 .logo8 svg {
+    width: 20px;
+  }
+  .hero8 {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .wrap8 {
+    margin-top: 10px;
+  }
+  .live8 .bar8 button {
+    padding: 7px;
+  }
+  .show8 .bar8 {
+    gap: 6px;
+  }
+  .stage8 .rim {
+    width: min(88vw, 54dvh);
+  }
+  .title8 {
+    max-width: 95%;
+  }
+  .panel8 {
+    border-radius: 15px;
+  }
+  .curtain8 {
+    align-items: safe center;
+  }
+}

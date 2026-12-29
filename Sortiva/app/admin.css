@@ -1,0 +1,400 @@
+.admin7 {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  min-height: 100vh;
+  background: #100f19;
+  color: #f7f5ff;
+  --line: #343043;
+  --soft: #c1bad1;
+  font-size: 14px;
+}
+.area7,
+.ops7,
+.box7,
+.grid7 > * {
+  min-width: 0;
+}
+.sidebar7 {
+  background: #181621;
+  border-right: 1px solid var(--line);
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+  padding: 15px;
+  overflow: auto;
+  z-index: 11;
+}
+.sidebar7 button,
+.top7 button,
+.ops7 button {
+  font-size: 14px;
+  padding: 10px 12px;
+  min-height: 39px;
+  transition: background 0.15s;
+}
+.sidebar7 button {
+  width: 100%;
+  margin: 5px 0;
+  border: 0;
+  background: transparent;
+  justify-content: flex-start;
+  color: var(--soft);
+}
+.sidebar7 button:hover,
+.sidebar7 button[aria-current],
+.ops7 button[aria-pressed="true"] {
+  color: white;
+  background: #432e70;
+}
+.brand7,
+.top7,
+.line7,
+.filters7 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand7 {
+  padding: 10px 10px 32px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+.brand7 svg,
+.metrics7 svg,
+.ops7 a {
+  color: #bb98ff;
+}
+.admin7 svg:not(.plot7) {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.brand7 svg {
+  transform: scale(1.35);
+}
+.top7 {
+  background: #181621;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 3%;
+  gap: 8px;
+}
+.env7 {
+  font-size: 12px;
+  color: #64dbbd;
+}
+.top7 #drawMenu {
+  margin-left: auto;
+}
+.ops7 {
+  max-width: 1580px;
+  margin: auto;
+  padding: 22px 3% 80px;
+}
+.ops7 h1,
+.ops7 h2,
+.ops7 h3 {
+  margin: 0;
+  color: #faf8ff;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+}
+.ops7 h1 {
+  font-size: 29px;
+  margin-right: auto;
+}
+.ops7 h2 {
+  font-size: 21px;
+  margin-top: 26px;
+}
+.ops7 h3 {
+  font-size: 16px;
+  margin-right: auto;
+}
+.filters7,
+.line7 {
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.filters7 {
+  margin-bottom: 22px;
+}
+.ops7 input,
+.ops7 select,
+.ops7 textarea {
+  display: block;
+  background: #1c1929;
+  border: 1px solid #413b53;
+  border-radius: 9px;
+  padding: 11px 12px;
+  color: white;
+  font: 14px Arial;
+  max-width: 100%;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  color-scheme: dark;
+}
+.ops7 label {
+  display: grid;
+  gap: 6px;
+  color: var(--soft);
+  margin: 12px 0;
+}
+.ops7 label > * {
+  width: 100%;
+}
+.ops7 p,
+.ops7 details,
+.summary7 {
+  line-height: 1.55;
+  color: var(--soft);
+  font-size: 13px;
+}
+.ops7 summary {
+  cursor: pointer;
+  color: #ceb9ff;
+}
+.grid7 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.metrics7 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.box7,
+.table7,
+.skeleton7 {
+  background: #1b1927;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 12px #08061122;
+}
+.box7 > .line7:first-child {
+  margin-top: 0;
+}
+.metrics7 .line7 {
+  color: #ded8ee;
+  font-size: 13px;
+}
+.value7 {
+  font-size: clamp(19px, 1.8vw, 30px);
+  font-weight: bold;
+  letter-spacing: -0.8px;
+  margin: 13px 0;
+  font-variant-numeric: tabular-nums;
+}
+.summary7 {
+  gap: 10px 21px;
+}
+.wide7 {
+  grid-column: 1/-1;
+}
+.plot7 {
+  display: block;
+  width: 100%;
+  height: 210px;
+}
+.ops7 input[type="range"],
+.ops7 progress {
+  width: 100%;
+  padding: 0;
+  accent-color: #b28aff;
+}
+.bars7 {
+  max-height: 300px;
+  overflow: auto;
+}
+.bars7 > div {
+  padding: 9px 4px;
+  color: #ddd7ec;
+  font-size: 13px;
+}
+.bars7 > div > div {
+  height: 6px;
+  border-radius: 8px;
+  margin-top: 7px;
+}
+.ring7,
+.ring7 div {
+  display: grid;
+  place-items: center;
+  margin: auto;
+  border-radius: 100%;
+  width: 144px;
+  height: 144px;
+}
+.ring7 div {
+  background: #1b1927;
+  width: 105px;
+  height: 105px;
+  font-size: 24px;
+}
+.box7 > button,
+.box7 > details {
+  margin-top: 10px;
+  text-align: left;
+}
+.cover7 {
+  width: 54px;
+  height: 54px;
+  background-size: cover;
+  border-radius: 10px;
+}
+.table7 {
+  padding: 0;
+  overflow: auto;
+  max-height: 70vh;
+}
+.table7 table {
+  white-space: nowrap;
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+}
+.table7 td,
+.table7 th {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.table7 th {
+  background: #262235;
+  position: sticky;
+  top: 0;
+}
+.table7 button {
+  border: 0;
+  color: #d5c0ff;
+  padding: 5px;
+  background: none;
+}
+.table7 tr:hover {
+  background: #262235;
+}
+.ops7 button:disabled {
+  opacity: 0.45;
+}
+.overlay7,
+.shade7 {
+  position: fixed;
+  inset: 0;
+  background: #090712cb;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+.overlay7 .box7 {
+  max-height: 88dvh;
+  overflow: auto;
+  width: min(540px, 92vw);
+}
+.skeleton7 {
+  height: 210px;
+  background: linear-gradient(105deg, #211f30 39%, #2c2841 48%, #211f30 57%);
+  background-size: 250%;
+  animation: pulse7 1.4s infinite;
+}
+.shade7 {
+  z-index: 10;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+}
+.ops7 [role="alert"] {
+  color: #ffa7ac;
+}
+@keyframes pulse7 {
+  to {
+    background-position: -175%;
+  }
+}
+@media (min-width: 851px) {
+  .small7 {
+    grid-template-columns: 74px minmax(0, 1fr);
+  }
+  .small7 .sidebar7 span {
+    display: none;
+  }
+}
+@media (max-width: 1200px) {
+  .metrics7 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 850px) {
+  .admin7 {
+    display: block;
+  }
+  .sidebar7 {
+    display: none;
+    position: fixed;
+    left: 0;
+    width: 235px;
+  }
+  .open7 .sidebar7 {
+    display: block;
+  }
+  .ops7 {
+    padding: 12px 14px 60px;
+  }
+  .top7 button {
+    padding: 9px;
+  }
+  .box7 {
+    padding: 15px;
+  }
+  .grid7 {
+    gap: 10px;
+  }
+}
+@media (max-width: 650px) {
+  .grid7 {
+    grid-template-columns: 1fr;
+  }
+  .metrics7 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metrics7 .box7 {
+    padding: 12px;
+  }
+  .metrics7 .line7 {
+    min-height: 38px;
+    gap: 6px;
+  }
+  .filters7 > * {
+    max-width: 100%;
+  }
+  .env7 {
+    display: none;
+  }
+  .value7 {
+    font-size: 18px;
+  }
+  .ops7 h1 {
+    font-size: 24px;
+  }
+  .ops7 input,
+  .ops7 select {
+    width: 100%;
+  }
+  .ops7 .line7 select {
+    width: auto;
+  }
+  .plot7 {
+    height: 160px;
+  }
+  .metrics7 details {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .metrics7 {
+    grid-template-columns: 1fr;
+  }
+}

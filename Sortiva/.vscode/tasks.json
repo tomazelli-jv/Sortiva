@@ -1,0 +1,7 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label":"Sortiva - Preparar ambiente","type":"npm","script":"setup","problemMatcher":[]},
+    {"label":"Sortiva - Iniciar site","type":"npm","script":"dev","problemMatcher":[],"isBackground":true}
+  ]
+}

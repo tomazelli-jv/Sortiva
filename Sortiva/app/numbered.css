@@ -1,0 +1,380 @@
+.numbered {
+  margin: 36px 0;
+  color: #faf9ff;
+  overflow-wrap: anywhere;
+}
+.numbered h1 {
+  font-size: clamp(26px, 4vw, 42px);
+  margin: 8px 0;
+}
+.numbered h2 {
+  margin: 6px 0 24px;
+}
+.numbered small,
+.numbered dt {
+  font-size: 13px;
+  color: #bbb3ce;
+  line-height: 1.55;
+  display: block;
+}
+.numbered button:disabled,
+.numbered select:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.numbered button.purple:hover {
+  background: #8851ef;
+}
+.numbered .nbar,
+.pager,
+.controls,
+.modes,
+.createActions,
+.photos,
+.projection,
+.overview,
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.numbered .nbar {
+  justify-content: space-between;
+  margin: 22px 0;
+}
+.numbered .nbar > div > small,
+.nbox > small {
+  color: #bb9afa;
+  letter-spacing: 1.4px;
+  font-weight: bold;
+}
+.createActions button + button {
+  background: #291359b0;
+  color: #fff;
+  border: 1px solid #ffffff60;
+}
+.modes {
+  margin-bottom: 22px;
+}
+.modes button,
+.modes span {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+}
+.modes span {
+  color: #c6a5ff;
+  border-bottom: 2px solid;
+  padding: 12px;
+}
+.steps {
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  margin: 26px 0;
+}
+.steps li {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  color: #aba3bd;
+  font-size: 14px;
+  border-bottom: 3px solid #393449;
+  padding: 10px 0 15px;
+}
+.steps em {
+  font-style: normal;
+}
+.steps .on {
+  border-color: #9964fa;
+  color: #e6d5ff;
+}
+.steps span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #302b40;
+  min-width: 30px;
+  height: 30px;
+  font-weight: bold;
+}
+.steps .on span {
+  background: #723ae0;
+  color: #fff;
+}
+.nbox,
+.numbered table {
+  background: #1a1726;
+  border: 1px solid #363047;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.nbox {
+  padding: clamp(16px, 3vw, 34px);
+}
+.nbox > .nbar {
+  border-top: 1px solid #373048;
+  padding-top: 20px;
+  margin-bottom: 0;
+}
+.ngrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  min-width: 0;
+  margin: 16px 0;
+  padding: 0;
+  border: 0;
+}
+.ngrid label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  min-width: 0;
+}
+.ngrid small {
+  margin-top: 5px;
+}
+.ngrid input,
+.ngrid textarea,
+.numbered select {
+  font-size: 16px;
+  font-weight: 400;
+  color-scheme: dark;
+  min-width: 0;
+}
+.numbered select {
+  width: 100%;
+  padding: 12px;
+  color: white;
+  background: #100e18;
+  border: 1px solid #483f5e;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+.ngrid input:focus,
+.ngrid textarea:focus,
+.numbered select:focus {
+  outline: 2px solid #9760ff;
+}
+.wide {
+  grid-column: 1/-1;
+}
+.photos > div {
+  position: relative;
+}
+.photos img,
+.overview img {
+  width: 122px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.photos button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 4px;
+  background: #100e18;
+}
+.ngrid .upload {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 24px;
+  color: #d9c5ff;
+  border: 1px dashed #7758af;
+  border-radius: 14px;
+  background: #251d38;
+  cursor: pointer;
+}
+.upload input {
+  max-width: 320px;
+  padding: 8px;
+  font-size: 13px;
+  margin: 0;
+}
+.projection {
+  padding: 20px;
+  border: 1px solid #66439b;
+  border-radius: 15px;
+  background: linear-gradient(110deg, #392162, #251c39);
+  color: #d9c4ff;
+}
+.projection strong {
+  color: #fff;
+  margin-top: 4px;
+}
+.projection span:last-child {
+  margin-left: auto;
+}
+.numbered dd {
+  white-space: pre-wrap;
+  margin: 4px 0;
+}
+.numbered table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: left;
+}
+.numbered th,
+.numbered td {
+  padding: 18px 14px;
+}
+.numbered th {
+  background: #231e32;
+  color: #c4bad8;
+  font-size: 13px;
+}
+.numbered td {
+  border-top: 1px solid #373146;
+  max-width: 310px;
+}
+.numbered td strong {
+  color: #fff;
+  font-size: 16px;
+  margin: 4px 0;
+}
+.numbered td h3 {
+  font-size: 17px;
+  margin: 7px 0;
+}
+.overview {
+  flex-wrap: nowrap;
+}
+.overview img,
+.overview > svg {
+  width: 64px;
+  height: 70px;
+  flex-shrink: 0;
+}
+.overview > svg {
+  background: #30234e;
+  padding: 15px;
+  color: #bda1ff;
+  border-radius: 12px;
+}
+.badge,
+.legend span,
+.numberGrid span {
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: #d3bbff;
+  background: #362652;
+}
+.badge[data-state="open"],
+.available {
+  color: #7de5ca !important;
+  background: #163832 !important;
+}
+.reserved {
+  color: #ffcd7d !important;
+  background: #48361e !important;
+}
+.blocked {
+  color: #c0bdcd !important;
+  background: #363344 !important;
+}
+.controls {
+  gap: 6px;
+}
+.controls select,
+.controls button {
+  font-size: 13px;
+  width: 132px;
+  padding: 10px;
+  margin: 0;
+}
+.numbered progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #a06aff;
+}
+.pager {
+  justify-content: center;
+  margin-top: 20px;
+}
+.numberGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+  gap: 8px;
+  margin: 20px 0;
+}
+.numberGrid span {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 840px) {
+  .numbered table,
+  .numbered tbody,
+  .numbered td {
+    display: block;
+    width: 100%;
+    max-width: none;
+    border: none;
+    background: none;
+    padding: 0;
+  }
+  .numbered thead {
+    display: none;
+  }
+  .numbered tr {
+    display: grid;
+    gap: 16px;
+    background: #1b1726;
+    padding: 20px;
+    border: 1px solid #39324b;
+    border-radius: 18px;
+    margin-bottom: 14px;
+  }
+  .controls button,
+  .controls select {
+    flex: 1;
+    min-width: 0;
+  }
+  .steps em {
+    display: none;
+  }
+  .steps li {
+    justify-content: center;
+  }
+  .createActions {
+    gap: 8px;
+  }
+  .createActions button + button {
+    margin-top: 0;
+  }
+}
+@media (max-width: 650px) {
+  .ngrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .numbered button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .projection span:last-child {
+    margin-left: 0;
+  }
+  .numbered .nbar {
+    gap: 8px;
+  }
+  .createActions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+.numbered .controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.numbered .controls button,
+.numbered .controls select {
+  width: 100%;
+  padding: 10px 6px;
+  min-height: 42px;
+}

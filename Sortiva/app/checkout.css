@@ -1,0 +1,370 @@
+.checkout {
+  padding: 24px 0 56px;
+  max-width: 990px;
+  margin: auto;
+}
+.checkoutSteps {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 28px;
+}
+.checkoutSteps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  border-bottom: 2px solid #383248;
+  color: #aaa4ba;
+  padding: 8px 0 14px;
+  font-size: 14px;
+}
+.checkoutSteps .lit {
+  color: #e2d4ff;
+  border-color: #9a71ff;
+}
+.checkoutSteps span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  background: #302c42;
+}
+.checkoutSteps .lit span {
+  background: #7141d8;
+}
+.checkoutLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 35%);
+  gap: 24px;
+  align-items: start;
+}
+.checkoutCard,
+.checkoutSummary,
+.metrics4 {
+  background: #191725;
+  border: 1px solid #393349;
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 30px);
+  min-width: 0;
+}
+.checkoutSummary {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 18px;
+}
+.checkoutCard {
+  grid-row: 1;
+  margin: 0;
+}
+.checkout .checkoutCard form {
+  display: grid;
+  gap: 18px;
+}
+.checkoutCard label,
+.orderFilters label {
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+  min-width: 0;
+}
+.checkoutCard h2,
+.shop .checkoutCard h2 {
+  font-size: clamp(23px, 3vw, 30px);
+  margin: 0 0 6px;
+}
+.shop .checkoutCard input {
+  margin-top: 6px;
+  background: #100e19;
+}
+.checkout .sandbox {
+  display: flex;
+  align-items: center;
+  color: #ffda90;
+  margin: 0 0 18px;
+  font-weight: 600;
+}
+.checkoutCard .phones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.checkoutCard .consent {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+}
+.shop .checkoutCard input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  flex: none;
+  margin: 0;
+  accent-color: #9150f4;
+}
+.checkoutCard span[role="alert"] {
+  color: #ffabbb;
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.checkoutCard button {
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+}
+.checkout .checkoutCard button:not(.purple) {
+  background: none;
+}
+.checkoutCard dl {
+  margin: 0;
+}
+.checkoutCard dl div,
+.amountLine,
+.miniPrize {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.checkoutCard dl div {
+  padding: 12px 0;
+  border-bottom: 1px solid #332e44;
+}
+.checkoutCard dd {
+  margin: 0;
+  text-align: right;
+  min-width: 0;
+}
+.checkoutCard dt,
+.checkout .amountLine {
+  font-size: 14px;
+  color: #c5bfd4;
+}
+.miniPrize {
+  justify-content: flex-start;
+}
+.miniPrize img {
+  border-radius: 12px;
+  object-fit: contain;
+  background: #100d19;
+}
+.miniPrize h3 {
+  font-size: 17px;
+  margin: 0;
+}
+.miniPrize p {
+  font-size: 14px;
+  margin: 3px 0;
+}
+.checkout .amountLine {
+  border-top: 1px solid #353048;
+  padding-top: 16px;
+}
+.checkout .amountLine strong {
+  color: white;
+}
+.checkout summary,
+.shop .checkout summary {
+  padding: 10px 0;
+  cursor: pointer;
+  font-size: 14px;
+  color: #ccb7ff;
+  display: list-item;
+}
+.checkout .orderRef {
+  display: inline;
+  font-size: 15px;
+  letter-spacing: 0.035em;
+}
+.countdown,
+.pixWait {
+  text-align: center;
+  border-radius: 16px;
+  padding: 20px 12px;
+  margin: 20px 0;
+  background: #272036;
+  color: #e2d8ff;
+}
+.countdown svg,
+.pixWait svg {
+  display: block;
+  margin: 0 auto 10px;
+}
+.countdown strong {
+  justify-content: center;
+  font-size: 52px;
+  letter-spacing: 0.025em;
+  font-variant-numeric: tabular-nums;
+  color: #cfafff;
+}
+.countdown[data-urgency="low"] strong {
+  color: #ffce83;
+}
+.countdown[data-urgency="high"] strong {
+  color: #ff8d9a;
+}
+.pixWait {
+  background: #14111d;
+  border: 1px dashed #56486c;
+}
+.pixWait p,
+.checkoutCard p {
+  font-size: 14px;
+}
+.metrics4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 20px;
+}
+.metrics4 dd {
+  margin: 4px 0;
+  font-weight: bold;
+  font-size: 20px;
+}
+.orderFilters {
+  display: grid;
+  grid-template-columns: 1.4fr 1.3fr 1fr 1fr;
+  gap: 14px;
+  margin: 24px 0;
+}
+.orderFilters svg {
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.orderFilters input {
+  color-scheme: dark;
+  font-size: 16px;
+}
+.ticketList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0;
+  max-height: 32vh;
+  overflow: auto;
+}
+.ticketList span {
+  padding: 8px;
+  background: #352453;
+  border-radius: 7px;
+}
+@media (max-width: 850px) {
+  .checkoutLayout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .checkoutSummary {
+    position: static;
+    padding: 14px;
+  }
+  .checkoutSummary img {
+    width: 63px;
+    height: 53px;
+  }
+  .checkoutSteps {
+    gap: 4px;
+    margin: 0 0 14px;
+  }
+  .checkoutSteps li {
+    flex-direction: column;
+    padding: 4px 0 8px;
+    font-size: clamp(10px, 2.75vw, 14px);
+  }
+  .checkout {
+    padding-top: 16px;
+  }
+  .checkout .amountLine {
+    padding-top: 9px;
+  }
+  .checkout .amountLine strong {
+    font-size: 20px;
+  }
+  .checkoutCard .phones {
+    grid-template-columns: 1fr;
+  }
+  .metrics4,
+  .orderFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .orderFilters input,
+  .orderFilters select {
+    padding: 10px 6px;
+  }
+}
+.payPix {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  margin: 16px 0;
+  min-width: 0;
+}
+.payPix > span,
+.payPix p {
+  font-size: 14px;
+  color: #c2bbd5;
+}
+.payPix > strong {
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+.payPix > img {
+  display: block;
+  background: white;
+  border-radius: 16px;
+  padding: 6px;
+  max-width: 100%;
+  height: auto;
+}
+.payPix button,
+.payPix details,
+.payPix textarea {
+  width: 100%;
+  min-width: 0;
+}
+.payPix textarea {
+  color: inherit;
+  background: #13111d;
+  border: 1px solid #52466c;
+  padding: 10px;
+  min-height: 90px;
+  overflow-wrap: anywhere;
+}
+.payPix [role="status"],
+.receipt > svg {
+  color: #65e5b5;
+}
+.payPix [role="status"]:empty {
+  display: none;
+}
+.receipt > svg {
+  animation: pixIn 0.55s ease-out;
+}
+@keyframes pixIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .receipt > svg {
+    animation: none;
+  }
+}
+.checkoutCard .pixHistory {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  display: grid;
+  gap: 8px;
+}
