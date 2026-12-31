@@ -1,19 +1,14 @@
 import { chromium } from "../outputs/qa/node_modules/playwright-core/index.mjs";
-import { spawn, execFileSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { digest, seal, revealLead } from "../app/spin.ts";
-import { createServer } from "node:net";
+import { serve91 } from "./runtime91.mjs";
 
 const withNumbers = process.argv.includes("--numbered");
 const dir = "outputs/audit-" + Date.now();
 mkdirSync(dir, { recursive: true });
-const server = createServer();
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const port = server.address().port;
-await new Promise((resolve) => server.close(resolve));
-const url = "http://127.0.0.1:" + port;
 const pwd = crypto.randomUUID() + crypto.randomUUID();
 const cli = [
   "--import",
@@ -32,36 +27,13 @@ execFileSync(process.execPath, [
   "--file",
   "scripts/init-local.sql",
 ]);
-const worker = spawn(
-  process.execPath,
-  [
-    ...cli,
-    "dev",
-    "--config",
-    "dist/server/wrangler.json",
-    ...db,
-    "--ip",
-    "127.0.0.1",
-    "--port",
-    String(port),
-    "--inspector-port",
-    "0",
-    "--var",
-    "ADMIN_SHA256:" + (await digest(pwd)),
-    ...(withNumbers
-      ? [
-          "--var",
-          "SORTIVA_STAGE:homologacao",
-          "--var",
-          "CHECKOUT_SECRET:" + crypto.randomUUID(),
-        ]
-      : []),
-  ],
-  { stdio: ["ignore", "pipe", "pipe"] },
-);
-let log = "";
-for (const stream of [worker.stdout, worker.stderr])
-  stream.on("data", (chunk) => (log += chunk));
+const worker = await serve91(dir + "/state", {
+  ADMIN_SHA256: await digest(pwd),
+  ...(withNumbers
+    ? { SORTIVA_STAGE: "homologacao", CHECKOUT_SECRET: crypto.randomUUID() }
+    : {}),
+});
+const url = worker.url;
 const get = async () => {
   const res = await fetch(url + "/api");
   assert.equal(res.status, 200);
@@ -134,19 +106,11 @@ const fields = {
   names: names.join("\n"),
 };
 try {
-  for (let i = 0; i < 80; i++) {
-    try {
-      if ((await fetch(url + "/api")).ok) break;
-    } catch {}
-    if (worker.exitCode !== null) throw Error("Worker indisponível");
-    await sleep(250);
-  }
-  await sleep(1500);
   assert.deepEqual((await get()).results, []);
   assert.equal((await post("login", {}, "senha-invalida")).status, 403);
   assert.equal((await post("login")).status, 200);
   pass("autenticação local e rejeição de senha incorreta");
-  await sleep(9000);
+
   if (withNumbers) {
     browser = await launch();
     const { auditNumbered } = await import("./audit-numbered.mjs");
@@ -352,6 +316,14 @@ try {
       (await next.locator("article strong").textContent()).includes(row.winner),
     );
     pass("histórico após fechar e reabrir o navegador");
+    await next.getByText("Reproduzir", { exact: true }).first().click();
+    await next.waitForSelector("dialog .stage .again", { timeout: 26000 });
+    assert.equal(
+      await next.locator("dialog .candidate").textContent(),
+      row.winner,
+    );
+    await next.locator("dialog .x").click();
+    pass("05 reprodução administrativa preserva vencedor");
     assert.equal(
       (await post("create", { ...fields, title: "Segunda rodada" })).status,
       200,
@@ -422,7 +394,7 @@ try {
   }
 } catch (e) {
   console.error(
-    log
+    worker.log
       .split("\n")
       .filter((l) => !l.includes("│") && !l.includes("─"))
       .slice(-20)
@@ -438,5 +410,5 @@ try {
   );
   console.log(dir);
   await browser?.close();
-  worker.kill();
+  await worker.stop();
 }

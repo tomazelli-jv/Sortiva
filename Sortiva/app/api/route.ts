@@ -34,10 +34,12 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const db = env.DB!;
-  const body = (await req.json()) as Record<string, string>;
+  const body = (await req.json().catch(() => null)) as Record<string, string>;
+  if (!body || typeof body.action !== "string")
+    return reply({ error: "Solicitação inválida." }, 400);
   const { action, id } = body;
   const enabled =
-    import.meta.env.DEV ||
+    (!(env as Settings).SORTIVA_STAGE && import.meta.env.DEV) ||
     (env as { SORTIVA_STAGE?: string }).SORTIVA_STAGE === "homologacao";
   const denied = await authorize(
     req,
@@ -145,6 +147,19 @@ export async function POST(req: Request) {
     return r.meta.changes ? reply({}) : conflict();
   }
   if (typeof id !== "string") return conflict();
+  if (action === "replay") {
+    const saved = await db
+      .prepare(
+        "select names,winner from draws where id=? and ends<=? and winner is not null",
+      )
+      .bind(id, Date.now())
+      .first<{ names: string; winner: string }>();
+    if (!saved) return conflict();
+    const names = JSON.parse(saved.names) as string[];
+    return names.includes(saved.winner)
+      ? reply({ names, until: Date.now() + duration })
+      : conflict();
+  }
   if (action === "remove") {
     const r = await db
       .prepare(

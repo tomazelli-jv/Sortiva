@@ -205,3 +205,19 @@ A criação usa batch transacional do D1 e gatilhos para validar o sorteio, limi
 Durante npm run dev e node scripts/demo-public.mjs, a manutenção local roda a cada 15 segundos. Na futura hospedagem configure um Cron Trigger do Worker com expressão `* * * * *`, binding DB e SORTIVA_STAGE=homologacao. Verifique a execução de scheduled e monitore falhas. O mesmo processamento ocorre nas operações de pedidos. Após uma interrupção, os vencimentos persistidos permitem recuperar atrasos. Uma cobrança sem conciliação mantém os bilhetes bloqueados e direciona o pedido vencido para análise. O processamento financeiro está fora desta etapa.
 
 A demonstração em 127.0.0.1:5293 usa outputs/public-demo/state. Os 380 registros sintéticos da etapa anterior entram nos totais, mas não possuem ficha de comprador para a lista detalhada. Para repetir a validação use node scripts/audit-orders.mjs e node scripts/audit-orders.mjs --ui após o build, com os navegadores e Playwright disponíveis em outputs/qa. Cada execução cria uma base separada.
+## Revisão local da Etapa 09.1
+
+O teste usa o bundle de produção, workerd via Miniflare, SQLite local compatível com D1, arquivos estáticos e bindings explícitos. O proxy HTTP de loopback admite 16 solicitações ativas por instância e enfileira as demais. Essa escolha altera as latências e a concorrência efetiva. O ambiente não reproduz CPU faturada, rede, contenção entre regiões, memória do isolate nem limites contratuais.
+
+|Operação|Avaliação e ação antes da implantação|
+|---|---|
+|Congelar 100 mil números|A escrita transacional e as leituras competem no D1 local. Medir linhas escritas, índices, banco, CPU e tempo por consulta em homologação. Se exceder a cota, avaliar preparação em lotes com validação atômica final antes da seleção.|
+|Selecionar e persistir|Web Crypto e SQL funcionam localmente. Revalidar concorrência, idempotência, recuperação e persistência em D1 remoto.|
+|Conciliação e expiração|Validar [Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/), sobreposição, atraso, segredos, limites e indisponibilidade do provedor. O temporizador local não comprova execução agendada externa.|
+|CSV, relatórios e PDFs|Medir pico de memória e CPU com documentos grandes. Preferir fluxo incremental para exportações e armazenamento temporário protegido se necessário.|
+|Imagens|Validar tamanho após codificação, corpo da requisição e linha do banco. Avaliar armazenamento de objetos para imagens grandes.|
+|Históricos|A página limita o retorno. Agregações e busca textual ainda podem ler muitas linhas. Medir custo e duração reais, especialmente na migração.|
+|Dependências|Manter SQLite de Node, Playwright, Miniflare e ferramentas de build na máquina de teste. Conferir [compatibilidade Node](https://developers.cloudflare.com/workers/runtime-apis/nodejs/) do bundle e a data de compatibilidade antes da publicação.|
+
+Referências de planejamento em [Workers](https://developers.cloudflare.com/workers/platform/limits/) e [D1](https://developers.cloudflare.com/d1/platform/limits/). Memória de 128 MB por isolate, CPU de 10 ms no Free e 30 s por padrão no Paid com ajuste até 5 min. Entrada de 100 MB em Free e Pro. Evitar respostas grandes em memória. D1 limita consulta a 30 s, SQL a 100 KB, 100 parâmetros e linha ou valor a 2 MB. Até 1.000 consultas por invocação no Free e 10 mil no Paid, 500 MB ou 10 GB por banco respectivamente. Verificar cotas vigentes e consumo por linha. Apuração, exportação e processamento periódico podem exigir plano pago ou adaptação. Compatibilidade em implantação permanece sem validação.
+

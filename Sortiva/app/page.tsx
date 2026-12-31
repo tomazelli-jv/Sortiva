@@ -161,6 +161,7 @@ export default function Home() {
   const active = rows.filter((r) => r.ends && !r.winner),
     pending = rows.filter((r) => !r.ends),
     past = rows.filter((r) => r.winner).sort((a, b) => b.ends - a.ends);
+  const recorded = past.find((d) => d.id === selected);
   const end = active[0]?.ends,
     revealed = !!active[0]?.reveal;
   useEffect(() => {
@@ -168,7 +169,12 @@ export default function Home() {
       if (!document.hidden) void refresh(true);
     };
     const initial = setTimeout(() => void refresh(), 0);
-    const timer = setInterval(() => void refresh(), end ? 900 : 3000);
+    const timer = setInterval(
+      () => {
+        if (!document.hidden) void refresh();
+      },
+      end ? 900 : 3000,
+    );
     document.addEventListener("visibilitychange", resume);
     window.addEventListener("online", resume);
     return () => {
@@ -210,6 +216,7 @@ export default function Home() {
       });
       const data = (await res.json()) as {
         numbered: boolean;
+        until: number;
         names: string[];
         error: string;
         id: string;
@@ -226,7 +233,8 @@ export default function Home() {
         auth("session");
         enable(data.numbered);
       }
-      if (action === "view") {
+      if (action === "replay") simulate(data.until);
+      if (action === "view" || action === "replay") {
         list(data.names);
         return;
       }
@@ -257,10 +265,23 @@ export default function Home() {
           </small>
         </section>
         {d.winner ? (
-          <strong>
-            <Trophy />
-            {d.winner}
-          </strong>
+          <>
+            <strong>
+              <Trophy />
+              {d.winner}
+            </strong>
+            {key && !active.length && (
+              <button
+                disabled={busy}
+                onClick={() => {
+                  open("Reprodução", d.id);
+                  void post("replay", { id: d.id });
+                }}
+              >
+                Reproduzir
+              </button>
+            )}
+          </>
         ) : d.ends ? (
           <strong>
             {Math.max(0, Math.ceil((d.ends - now) / 1000)) || "Apurando…"}
@@ -512,7 +533,7 @@ export default function Home() {
         </main>
       </AdminShell>
       <dialog
-        className={modal === test ? "preview" : ""}
+        className={modal === test || modal === "Reprodução" ? "preview" : ""}
         ref={dialog}
         onCancel={close}
       >
@@ -534,7 +555,20 @@ export default function Home() {
             </button>
           </div>
         )}
-        {modal === test ? (
+        {modal === "Reprodução" ? (
+          recorded && names.length ? (
+            <Wheel
+              entries={JSON.stringify(names)}
+              ends={demo}
+              title={recorded.title}
+              prize={recorded.prize}
+              winner={recorded.winner}
+              onClose={close}
+            />
+          ) : (
+            <p role="status">{error || "Carregando reprodução…"}</p>
+          )
+        ) : modal === test ? (
           <Wheel
             key={demo}
             entries={JSON.stringify(sample)}

@@ -34,6 +34,7 @@ import { Pix } from "../pix";
 import "../checkout.css";
 import "./buyer.css";
 type Item = Order & {
+  published?: boolean;
   state: State;
   title: string;
   prize: string;
@@ -59,6 +60,7 @@ type Result = {
     results: boolean;
     pending: number;
   };
+  numbers?: number[];
   current: number;
   count: number;
   login?: boolean;
@@ -89,6 +91,10 @@ async function api(body: object): Promise<Result> {
   ) {
     await new Promise((resolve) => setTimeout(resolve, 600));
     res = await post(body);
+  }
+  if (res.status === 202) {
+    await new Promise((r) => setTimeout(r, 850));
+    return api(body);
   }
   const data = (await res.json()) as Result;
   if (!res.ok)
@@ -144,6 +150,33 @@ function Login({ success, back }: { success: () => void; back?: () => void }) {
     );
     return () => clearInterval(t);
   }, [key]);
+  const [demo, setDemo] = useState(false);
+  useEffect(() => {
+    if (location.origin !== "http://127.0.0.1:5293") return;
+    void fetch("/api/pedidos/__local/marina", {
+      headers: { "X-Sortiva": "buyer" }, cache: "no-store",
+    }).then(r => setDemo(r.status === 204)).catch(() => setDemo(false));
+  }, []);
+  async function enterDemo() {
+    if (busy) return;
+    wait(true);
+    warn("");
+    try {
+      const r = await fetch("/api/pedidos/__local/marina", {
+        method: "POST", headers: { "X-Sortiva": "buyer" }, cache: "no-store",
+      });
+      const result = await r.json();
+      if (!r.ok || !result.ok) {
+        warn(result.error || "Não foi possível entrar na demonstração.");
+        return;
+      }
+      success();
+    } catch {
+      warn("Não foi possível entrar na demonstração.");
+    } finally {
+      wait(false);
+    }
+  }
   async function send(confirm = false) {
     if (busy) return;
     wait(true);
@@ -269,6 +302,11 @@ function Login({ success, back }: { success: () => void; back?: () => void }) {
         {busy ? "Aguarde…" : key ? "Confirmar código" : "Receber código"}
         <ArrowRight />
       </button>
+      {demo && !key && (
+        <button type="button" disabled={busy} onClick={enterDemo}>
+          Entrar como cliente de demonstração
+        </button>
+      )}
       {key && (
         <button type="button" disabled={!!left || busy} onClick={() => send()}>
           Reenviar código {left ? clock(left * 1000) : ""}
@@ -295,18 +333,52 @@ function Login({ success, back }: { success: () => void; back?: () => void }) {
     </form>
   );
 }
-function Numbers({ o }: { o: Item }) {
+function Numbers({ o, remote }: { o: Item; remote?: number }) {
+  const [chunk, setChunk] = useState<number[]>(o.numbers);
+  const [failed, mark] = useState(false);
   const [search, set] = useState(""),
     [page, go] = useState(0),
     [more, expand] = useState(false),
     [copied, copy] = useState(false),
     [fallback, reveal] = useState("");
-  const all = o.numbers.map((n) => pad(o, n)),
+  const size = more ? 120 : 24;
+  useEffect(() => {
+    if (!remote) return;
+    let stale = false;
+    const timer = setTimeout(
+      () =>
+        api({
+          op: "group",
+          code: o.code,
+          numberOffset: page * size,
+          numberLimit: size,
+          numberSearch: search,
+        })
+          .then((data) => {
+            if (!stale) {
+              setChunk(data.numbers || []);
+              mark(false);
+            }
+          })
+          .catch(() => {
+            if (!stale) mark(true);
+          }),
+      180,
+    );
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [remote, o.code, page, size, search]);
+  const all = (remote ? chunk : o.numbers).map((n) => pad(o, n)),
     shown = search ? all.filter((n) => Number(n) === Number(search)) : all,
-    size = more ? 120 : 24;
+    total = remote && !search ? remote : shown.length;
   return (
     <section className="box numberBox">
-      <h2>Meus números · {all.length}</h2>
+      <h2>Meus números · {remote || all.length}</h2>
+      {failed && (
+        <p role="alert">Falha ao consultar números. Abra o pedido novamente.</p>
+      )}
       <p>
         {o.status === "paid"
           ? "Adquiridos"
@@ -330,11 +402,25 @@ function Numbers({ o }: { o: Item }) {
         />
         <button
           onClick={async () => {
+            let text = all.join(", ");
+            if (remote) {
+              try {
+                const data = await api({
+                  op: "group",
+                  code: o.code,
+                  copy: true,
+                });
+                text = (data.numbers || []).map((n) => pad(o, n)).join(", ");
+              } catch {
+                mark(true);
+                return;
+              }
+            }
             try {
-              await navigator.clipboard.writeText(all.join(", "));
+              await navigator.clipboard.writeText(text);
               copy(true);
             } catch {
-              reveal(all.join(", "));
+              reveal(text);
             }
           }}
         >
@@ -358,7 +444,10 @@ function Numbers({ o }: { o: Item }) {
         />
       )}
       <div className={"chips " + o.status}>
-        {shown.slice(page * size, (page + 1) * size).map((n) => (
+        {(remote
+          ? shown.slice(0, size)
+          : shown.slice(page * size, (page + 1) * size)
+        ).map((n) => (
           <span
             key={n}
             className={o.won && o.winner === Number(n) ? "winner" : ""}
@@ -368,7 +457,7 @@ function Numbers({ o }: { o: Item }) {
         ))}
       </div>
       {!shown.length && <p>Nenhum número encontrado.</p>}
-      <Pager page={page} go={go} total={Math.ceil(shown.length / size)} />
+      <Pager page={page} go={go} total={Math.ceil(total / size)} />
     </section>
   );
 }
@@ -507,10 +596,14 @@ export default function Buyer() {
     [to, end] = useState(""),
     [sort, order] = useState("new"),
     [page, go] = useState(0);
+  const edges = useRef(
+    new Map<number, { created: number; code: string; back: boolean }>(),
+  );
+  const [groupData, setGroupData] = useState<Result>();
   const seq = useRef(0),
     deadline = useRef(0);
   const load = useCallback(
-    async (v: View = "list", code?: string, auto = false) => {
+    async (v: View = "list", code?: string, auto = false, groupPage = 0) => {
       const version = ++seq.current;
       if (!auto) wait(true);
       try {
@@ -518,7 +611,17 @@ export default function Buyer() {
           api({
             op: v === "list" ? "list" : v === "group" ? "group" : "detail",
             code,
-            ...(v === "list" ? { filter, q, from, to, sort, page } : {}),
+            ...(v === "list"
+              ? {
+                  filter,
+                  q,
+                  from,
+                  to,
+                  sort,
+                  page,
+                  cursor: page ? edges.current.get(page) : undefined,
+                }
+              : { page: groupPage }),
           });
         const r =
           !code && navigator.locks
@@ -532,8 +635,9 @@ export default function Buyer() {
           select(undefined);
           grouped([]);
         } else if (v === "group") {
+          setGroupData(r);
           grouped(r.items);
-          select(r.items.find((x) => x.code === code));
+          select(r.items.find((x) => x.code === code) ?? r.items[0]);
         } else {
           select(r.order);
           const delta = Math.max(0, r.order.expires - r.now);
@@ -571,7 +675,7 @@ export default function Buyer() {
   useEffect(() => {
     if (login || !data) return;
     const sync = () => {
-      if (!document.hidden) void load(view, code, true);
+      if (!document.hidden) void load(view, code, true, groupData?.current);
     };
     const timer = setInterval(sync, pending && view !== "group" ? 4000 : 30000);
     const seconds = setInterval(() => {
@@ -585,7 +689,7 @@ export default function Buyer() {
       window.removeEventListener("pageshow", sync);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [view, code, pending, login, load, data]);
+  }, [view, code, pending, login, load, data, groupData?.current]);
   async function logout() {
     ++seq.current;
     try {
@@ -649,7 +753,7 @@ export default function Buyer() {
           <Layers />
           Por sorteio
         </button>
-        {i.winner != null ? (
+        {i.published || i.winner != null ? (
           <button onClick={() => load("result", i.code)}>Ver resultado</button>
         ) : (
           <a href={"/sorteio/" + i.slug}>Acompanhar sorteio</a>
@@ -872,6 +976,14 @@ export default function Buyer() {
               page={current}
               total={Math.ceil((data?.count || 0) / 6)}
               go={(n) => {
+                const back = n < current,
+                  edge = items[back ? 0 : items.length - 1];
+                if (edge)
+                  edges.current.set(n, {
+                    created: edge.created,
+                    code: edge.code,
+                    back,
+                  });
                 go(n);
                 window.scrollTo(0, 0);
               }}
@@ -908,7 +1020,10 @@ export default function Buyer() {
                   {view === "group" ? (
                     <>
                       <section className="box">
-                        <h2>Total adquirido · {consolidated.length}</h2>
+                        <h2>
+                          Total adquirido ·{" "}
+                          {groupData?.stats.quant ?? consolidated.length}
+                        </h2>
                         {group.map((i) => (
                           <button
                             key={i.code}
@@ -920,8 +1035,22 @@ export default function Buyer() {
                           </button>
                         ))}
                       </section>
+                      <Pager
+                        page={groupData?.current || 0}
+                        total={Math.ceil((groupData?.count || 0) / 12)}
+                        go={(n) => load("group", o.code, false, n)}
+                      />
                       <Numbers
-                        o={{ ...o, status: "paid", numbers: consolidated }}
+                        remote={
+                          (groupData?.stats.quant || 0) > 120
+                            ? groupData?.stats.quant
+                            : undefined
+                        }
+                        o={{
+                          ...o,
+                          status: "paid",
+                          numbers: groupData?.numbers ?? consolidated,
+                        }}
                       />
                     </>
                   ) : (

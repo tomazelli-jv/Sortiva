@@ -4,7 +4,7 @@ import {
 } from "../outputs/qa/node_modules/playwright-core/index.mjs";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
-const root = "http://127.0.0.1:5293",
+const root = (process.env.SORTIVA_QA_PORT === "5294" ? "http://127.0.0.1:5294" : "http://127.0.0.1:5293") + "",
   url = root + "/sorteio/fone-aura-prata",
   dir = "outputs/public-qa";
 mkdirSync(dir, { recursive: true });
@@ -127,7 +127,7 @@ for (const engine of [chromium, webkit]) {
       if (width === 390)
         await page.screenshot({ path: dir + "/" + key + "-revisao.png" });
       await click("Fechar revisão");
-      if (width <= 950) await click("Resumo da seleção");
+      if (width <= 950) await page.locator('button[aria-description="Resumo da seleção"]').click();
       await click("Remover 004");
       await click("Limpar seleção");
       assert.ok(

@@ -118,9 +118,11 @@ export async function auditPix({
   ok("autenticação, estrutura e confirmação independente");
   change(row);
   const key = crypto.randomUUID();
+  globalThis.qaPhase="D";
   const batch = await Promise.all(
     Array.from({ length: 100 }, () => hook(row.externalId, key)),
   );
+  globalThis.qaPhase="";
   assert.equal(batch.filter((r) => r.ok).length, 100);
   assert.equal(find(first.code).status, "paid");
   assert.equal(tickets(row, "sold"), 2);
@@ -142,7 +144,9 @@ export async function auditPix({
   const c = await create(1);
   change(c);
   expire(c);
+  globalThis.qaPhase="E";
   await Promise.all([maintenance(), hook(c.externalId)]);
+  globalThis.qaPhase="";
   assert.equal(find(c.code).state, "review");
   assert.equal(tickets(c, "reserved"), 1);
   ok("C · pagamento e expiração preservam os números");

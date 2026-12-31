@@ -76,26 +76,6 @@ async function api(op: string, extra: object = {}, signal?: AbortSignal) {
     body: JSON.stringify({ action: "draw", id, op, ...extra }),
   });
   if (!r.ok) {
-    if (
-      r.status === 403 &&
-      op === "prepare" &&
-      id &&
-      /^[a-z0-9-]{1,100}$/i.test(id)
-    ) {
-      const session = await fetch("/api", {
-        method: "POST",
-        headers: {
-          "X-Admin-Key": "Bearer session",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ action: "resume" }),
-      });
-      if (
-        !session.ok ||
-        !((await session.json()) as { signed: boolean }).signed
-      )
-        location.replace("/admin?apuracao=" + id);
-    }
     if (r.status === 403)
       throw Error(
         "Acesse o painel com sua conta administrativa de homologação.",
@@ -320,6 +300,23 @@ export default function DrawPage() {
     [],
   );
   const load = useCallback(async () => {
+    const session = await fetch("/api", {
+      method: "POST",
+      headers: {
+        "X-Admin-Key": "Bearer session",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ action: "resume" }),
+    });
+    if (!session.ok)
+      throw Error("Não foi possível consultar a sessão administrativa.");
+    if (!((await session.json()) as { signed: boolean }).signed) {
+      const id = new URLSearchParams(location.search).get("id");
+      if (id && /^[a-z0-9-]{1,100}$/i.test(id))
+        location.replace("/admin?apuracao=" + id);
+      else location.replace("/admin");
+      return;
+    }
     const p = (await (await api("prepare")).json()) as Prep;
     show(p);
     warn("");
@@ -345,7 +342,7 @@ export default function DrawPage() {
     revealed = run?.revealed,
     ends = run?.ends ?? 0;
   useEffect(() => {
-    if (published || !prep || revealed) return;
+    if (busy || published || !prep || revealed) return;
     const controller = new AbortController();
     const abort = () => controller.abort();
     window.addEventListener("pagehide", abort);
@@ -353,7 +350,7 @@ export default function DrawPage() {
       timer: ReturnType<typeof setTimeout>,
       pending = false;
     async function poll() {
-      if (stop || pending) return;
+      if (stop || pending || document.hidden) return;
       pending = true;
       try {
         if (!running) {
@@ -397,7 +394,7 @@ export default function DrawPage() {
       window.removeEventListener("online", online);
       document.removeEventListener("visibilitychange", online);
     };
-  }, [running, published, revealed, ends, prep, load, sync]);
+  }, [busy, running, published, revealed, ends, prep, load, sync]);
   async function action(op: string) {
     if (busy) return;
     wait(true);

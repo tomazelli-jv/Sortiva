@@ -5,6 +5,8 @@ import { seedDraw } from "./draw-demo.mjs";
 import assert from "node:assert/strict";
 let db = new DatabaseSync(":memory:");
 db.exec(readFileSync("scripts/init-local.sql", "utf8"));
+let freeze = 0,
+  selection = 0;
 const adapter = {
   prepare(sql) {
     const s = db.prepare(sql);
@@ -24,11 +26,102 @@ const adapter = {
         return { results: s.all(...args) };
       },
       run() {
-        return { meta: s.run(...args) };
+        const t = performance.now(),
+          meta = s.run(...args);
+        if (sql.startsWith("insert into draw_runs"))
+          freeze = performance.now() - t;
+        if (sql.startsWith("insert into draw_results"))
+          selection = performance.now() - t;
+        return { meta };
       },
     };
   },
 };
+const prepare = async (id) =>
+  (await drawEngine(adapter, { id, op: "prepare" })).json();
+const multi = seedDraw(db, 6, {
+  groups: [2, 4],
+  singleBuyer: true,
+  same: true,
+});
+const multiResult = await prepare(multi.id);
+assert.equal(multiResult.stats.people, 1);
+assert.equal(multiResult.stats.total, 6);
+assert.equal(multiResult.ready, true);
+console.log("PASS dois pedidos da mesma identidade, seis participações");
+const partial = seedDraw(db, 4, { capacity: 6, requireFull: true });
+assert.equal((await prepare(partial.id)).ready, false);
+assert.equal(
+  (await drawEngine(adapter, { id: partial.id, op: "start" })).status,
+  409,
+);
+console.log("PASS venda integral obrigatória");
+const cases = seedDraw(db, 4, { capacity: 12, groups: [1, 3] });
+const run = (sql, ...v) => db.prepare(sql).run(...v);
+for (const status of ["expired", "cancelled"])
+  run(
+    "insert into numbered_orders values(?,?,?,?,?,?,?,null)",
+    crypto.randomUUID(),
+    cases.id,
+    "anonymous",
+    500,
+    status,
+    1,
+    2,
+  );
+run(
+  "update pix_control set state='refunded',refunded=gross where orderId=?",
+  cases.buyers[0].oid,
+);
+const filtered = await prepare(cases.id);
+assert.equal(filtered.stats.total, 3);
+assert.equal(filtered.ready, true);
+console.log("PASS expirados, cancelados, devolução integral e números livres");
+const late = seedDraw(db, 2);
+run(
+  "update pix_control set state='review',reason='Pagamento tardio' where orderId=?",
+  late.buyers[0].oid,
+);
+assert.equal((await prepare(late.id)).ready, false);
+console.log("PASS pagamento tardio impede congelamento");
+const orphan = seedDraw(db, 1, { capacity: 2, open: true });
+assert.throws(() =>
+  run(
+    "insert into numbered_tickets values(?,1,'sold','x','absent',1,3,2)",
+    orphan.id,
+  ),
+);
+console.log("PASS vínculo ausente rejeitado pelo banco");
+const valid = await drawEngine(adapter, { id: cases.id, op: "start" });
+assert.equal(valid.status, 200);
+const ref = (await valid.json()).ref;
+const before = db
+  .prepare("select * from draw_entries where run=? order by idx")
+  .all(ref);
+assert.deepEqual(
+  before.map((x) => x.number),
+  [1, 2, 3],
+);
+run(
+  "update pix_control set state='refunded',refunded=gross where orderId=?",
+  cases.buyers[1].oid,
+);
+assert.deepEqual(
+  db.prepare("select * from draw_entries where run=? order by idx").all(ref),
+  before,
+);
+assert.equal(
+  db
+    .prepare(
+      "select count(*) n from draw_events where action='financial_after_freeze' and drawId=?",
+    )
+    .get(cases.id).n,
+  1,
+);
+console.log("PASS devolução posterior não reescreve conjunto congelado");
+db.close();
+db = new DatabaseSync(":memory:");
+db.exec(readFileSync("scripts/init-local.sql", "utf8"));
 for (const n of [1, 2, 5, 10, 20, 50, 100, 500, 1000, 10000, 100000]) {
   const { id, buyers } = seedDraw(db, n, {
     groups: n === 20 ? [10, 5, 3, 2] : undefined,
@@ -78,11 +171,16 @@ for (const n of [1, 2, 5, 10, 20, 50, 100, 500, 1000, 10000, 100000]) {
     "PASS",
     n,
     times,
+    "freezeSQL",
+    freeze.toFixed(1),
+    "resultSQL",
+    selection.toFixed(1),
     "RSS MiB",
     Math.round(process.memoryUsage().rss / 1048576),
     "slots",
     prep.slots.length,
   );
+  if(n===20) await (await import("./restore9.mjs")).verify(db);
   if (n !== 100000) {
     db.close();
     db = new DatabaseSync(":memory:");

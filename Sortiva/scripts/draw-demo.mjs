@@ -12,17 +12,25 @@ export function seedDraw(
     open = false,
     cover = false,
     same = false,
+    singleBuyer = false,
+    fixtureOwner,
+    requireFull = false,
     secret = randomUUID(),
     first = 0,
   } = {},
 ) {
-  const run = (sql, ...args) => db.prepare(sql).run(...args),
+  const statements = new Map();
+  const run = (sql, ...args) => {
+      if (!statements.has(sql)) statements.set(sql, db.prepare(sql));
+      return statements.get(sql).run(...args);
+    },
     id = randomUUID(),
     now = Date.now() - 60000,
     slug = "giro-" + id.slice(0, 12),
     dates = (ms) => new Date(ms - 10800000).toISOString().slice(0, 16);
   const c = {
     ...empty,
+    requireFull,
     title:
       "Giro especial · " + total.toLocaleString("pt-BR") + " participações",
     prize: "Fone Aura Pro Prata",
@@ -61,9 +69,11 @@ export function seedDraw(
           Math.min(total - pos, total >= 10000 ? 500 : total >= 100 ? 10 : 1),
         oid = randomUUID(),
         session = sha(randomUUID()),
-        buyer = createHmac("sha256", secret)
-          .update("demo8:" + id + ":" + i)
-          .digest("hex"),
+        buyer =
+          fixtureOwner ??
+          createHmac("sha256", secret)
+            .update("demo8:" + id + ":" + (singleBuyer ? 0 : i))
+            .digest("hex"),
         amount = qty * c.price,
         numbers = Array.from({ length: qty }, (_, j) => first + pos + j),
         name = same

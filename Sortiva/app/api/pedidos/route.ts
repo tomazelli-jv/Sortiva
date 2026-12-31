@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     const origin = req.headers.get("origin");
     if (
       req.headers.get("x-sortiva") !== "checkout" ||
-      (origin && new URL(origin).host !== url.host) ||
+      (origin && origin !== url.origin) ||
       req.headers.get("sec-fetch-site") === "cross-site"
     )
       return response({ error: "Origem inválida." }, 403);

@@ -29,6 +29,16 @@ Para outro dispositivo fora da demonstração será necessário contratar e conf
 
 ## Limites e validação
 
-Filtros e paginação usam resumos autorizados no navegador. Os números são solicitados nos detalhes ou no agrupamento e exibidos por páginas. Históricos muito extensos exigirão paginação também na consulta dos resumos. A emissão do PDF exige pagamento confirmado e lê os dados do pedido no servidor. O comprovante é um documento de teste. Resultados aparecem somente após a publicação do número vencedor pelo fluxo já existente. Sem uma identificação pública autorizada, o nome do vencedor fica oculto.
+A API filtra e pagina no banco. Consulte abaixo os limites de cada visão. A emissão do PDF exige pagamento confirmado e lê os dados do pedido no servidor. O comprovante é um documento de teste. Resultados aparecem somente após a publicação do número vencedor pelo fluxo já existente. Sem uma identificação pública autorizada, o nome do vencedor fica oculto.
 
 Após o build, rode `node --import tsx scripts/audit-orders.mjs --pix --buyer` e `node --import tsx scripts/audit-orders.mjs --pix --buyer --visual`. Os testes criam estados temporários separados. A suíte visual usa Chrome e WebKit com Playwright em outputs/qa. Os relatórios, o PDF e as capturas ficam em outputs/orders-*. Use também npm run typecheck, npm run lint e os testes das etapas anteriores. Não publique as pastas de estado ou arquivos de segredos.
+## Histórico na Etapa 09.1
+
+A migration incremental [0009](drizzle/0009_history91.sql) acrescenta buyer_history, índices por dispositivo e por par verificado e gatilhos de sincronização. A tabela armazena identificadores protegidos e chaves de ordenação. Cada gravação passa a manter a projeção e os dois índices. A autorização é reavaliada em cada consulta, inclusive com cursor e código de pedido. O cursor não concede acesso.
+
+Novos pedidos recebem o HMAC do telefone na transação. Em compras anteriores à migration, a primeira sessão verificada preenche lotes de até 40 contatos cifrados, com atualização condicional. A API pode responder 202 durante essa preparação. Um comprador com 50 mil contatos antigos pode precisar de 1.250 lotes. O benchmark usa a projeção preenchida. Antes de migrar grandes bases, planejar o preenchimento controlado e monitorar os pendentes.
+
+A lista usa seis cartões e o agrupamento até doze pedidos. Data de criação e código único desempatarão a ordenação em ambos os sentidos. Avançar a partir da última chave evita repetir itens por uma compra mais recente. Voltar ao início atualiza a lista. Não há snapshot entre requisições. Alterações de estado podem modificar os filtros e totais. Sem cursor, o acesso direto por página usa deslocamento.
+
+Os indicadores usam agregados SQL do conjunto autorizado. A consulta dos cartões busca metadados apenas dos sorteios presentes na página. Detalhes e comprovantes são solicitados ao abrir. O grupo consulta blocos de 24 ou 120 números em ordem numérica e a interface preserva zeros à esquerda. O detalhe individual ainda recebe os números daquele pedido e pagina a exibição. Copiar tudo pode materializar o grupo inteiro e exige atenção em volumes extremos. Ver [medições](ESTABILIZACAO.md).
+

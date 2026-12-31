@@ -16,7 +16,7 @@ const worker = {
         .run();
     }
   },
-  fetch(
+  async fetch(
     request: Request,
     env: Cloudflare.Env,
     ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>,
@@ -44,9 +44,56 @@ const worker = {
         },
       };
     }
-    return runWithConnectorBinding(binding, () =>
-      handler.fetch(request, env, ctx),
-    );
+    const path = new URL(request.url).pathname;
+    const run = () =>
+      runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
+    if (path !== "/api" && !path.startsWith("/api/")) return run();
+    const trace = crypto.randomUUID(),
+      start = Date.now();
+    const op = [
+      "/api",
+      "/api/pedidos",
+      "/api/asaas",
+      "/api/pedidos/area",
+    ].includes(path)
+      ? path
+      : "/api/publico";
+    let response: Response;
+    try {
+      response = await run();
+    } catch {
+      response = new Response(null, { status: 500 });
+    }
+    const status = response.status;
+    const headers = new Headers(response.headers);
+    headers.set("X-Request-Id", trace);
+    headers.set("Server-Timing", "worker;dur=" + (Date.now() - start));
+    if (status >= 500 || Date.now() - start > 2000)
+      console.warn(
+        JSON.stringify({
+          trace,
+          op,
+          method: request.method,
+          status,
+          at: new Date(start).toISOString(),
+          ms: Date.now() - start,
+        }),
+      );
+    if (status >= 500) {
+      headers.delete("content-length");
+      headers.delete("content-encoding");
+      headers.set("cache-control", "private, no-store");
+      headers.set("content-type", "application/json");
+      return new Response(
+        JSON.stringify({
+          error:
+            "Serviço temporariamente indisponível. Confira o registro antes de tentar novamente.",
+          trace,
+        }),
+        { status, headers },
+      );
+    }
+    return new Response(response.body, { status, headers });
   },
 };
 

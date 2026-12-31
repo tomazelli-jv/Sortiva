@@ -1,7 +1,7 @@
 import { chromium } from "../outputs/qa/node_modules/playwright-core/index.mjs";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
-const url = "http://127.0.0.1:5293/sorteio/fone-aura-prata";
+const url = (process.env.SORTIVA_QA_PORT === "5294" ? "http://127.0.0.1:5294" : "http://127.0.0.1:5293") + "/sorteio/fone-aura-prata";
 try {
   const page = await browser.newPage({
     viewport: { width: 320, height: 568 },

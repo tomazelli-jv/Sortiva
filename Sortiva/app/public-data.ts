@@ -10,7 +10,7 @@ import {
   type Answer,
 } from "./public-model";
 export const permitted = (bindings: { SORTIVA_STAGE?: string }) =>
-  import.meta.env?.DEV || bindings.SORTIVA_STAGE === "homologacao";
+  (!bindings.SORTIVA_STAGE && import.meta.env?.DEV) || bindings.SORTIVA_STAGE === "homologacao";
 const validSlug = /^[a-z0-9][a-z0-9-]{0,99}$/;
 const main = `FROM numbered_draws d JOIN numbered_links l ON d.id=l.drawId WHERE l.slug=?1 AND d.status!='draft'`;
 export async function picture(db: D1Database, slug: string, i: number) {

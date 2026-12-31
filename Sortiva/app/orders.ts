@@ -367,6 +367,9 @@ export async function buyerOperation(
             now,
             draw.version,
           ),
+        db
+          .prepare("UPDATE buyer_history SET recipient=? WHERE orderId=?")
+          .bind(await mac(secret, "phone:" + person.phone), oid),
       ]);
       return returned(await repeated());
     } catch (e) {

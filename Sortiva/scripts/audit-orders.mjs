@@ -2,12 +2,12 @@ import { orderRequest } from "../app/order-request.ts";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, readdirSync, writeFileSync, readFileSync } from "node:fs";
-import { spawn, execFileSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
-import { createServer } from "node:net";
+import { serve91 } from "./runtime91.mjs";
 import { digest } from "../app/spin.ts";
 import { empty } from "../app/numbered.ts";
-const dir = "outputs/orders-" + Date.now();
+const dir = "outputs/orders-" + Date.now()+"-"+process.pid;
 mkdirSync(dir, { recursive: true });
 const args = [
   "--import",
@@ -68,59 +68,22 @@ for (const slug of ["a", "b", "c", "d", "e", "f", "g", "x", "ui"]) {
   ).run(slug, Date.now(), JSON.stringify(config));
   db.prepare("UPDATE numbered_links SET slug=? WHERE drawId=?").run(slug, slug);
 }
-let url,
-  worker,
-  logs = "";
+let url, worker;
 async function start() {
-  const socket = createServer();
-  await new Promise((r) => socket.listen(0, "127.0.0.1", r));
-  const port = socket.address().port;
-  await new Promise((r) => socket.close(r));
-  url = "http://127.0.0.1:" + port;
-  worker = spawn(
-    process.execPath,
-    [
-      ...args,
-      "dev",
-      "--config",
-      "dist/server/wrangler.json",
-      ...state,
-      "--ip",
-      "127.0.0.1",
-      "--port",
-      String(port),
-      "--inspector-port",
-      "0",
-      "--var",
-      "ADMIN_SHA256:" + (await digest(pwd)),
-      ...(process.argv.includes("--pix")
-        ? [
-            "--var",
-            "PAYMENT_PROVIDER:mock",
-            "--var",
-            "LOCAL_PIX:isolated-demo",
-            "--var",
-            "OTP_PROVIDER:demo",
-            "--var",
-            "PAYMENT_ENVIRONMENT:local",
-          ]
-        : []),
-      "--var",
-      "CHECKOUT_SECRET:" + secret,
-      "--var",
-      "SORTIVA_STAGE:homologacao",
-    ],
-    { stdio: ["ignore", "pipe", "pipe"] },
-  );
-  for (const stream of [worker.stdout, worker.stderr])
-    stream.on("data", (x) => (logs += x));
-  for (let i = 0; i < 100; i++) {
-    try {
-      if ((await fetch(url + "/api")).ok) break;
-    } catch {}
-    await sleep(250);
-  }
-  await sleep(5500);
+  worker = await serve91(dir + "/state", {
+    ADMIN_SHA256: await digest(pwd),
+    CHECKOUT_SECRET: secret,
+    SORTIVA_STAGE: "homologacao",
+    ...(process.argv.includes("--pix")
+      ? {
+          PAYMENT_PROVIDER: "mock",
+          LOCAL_PIX: "isolated-demo",
+          OTP_PROVIDER: "demo",
+          PAYMENT_ENVIRONMENT: "local",
+        }
+      : {}),
+  });
+  url = worker.url;
 }
 function cpf(i) {
   let s = String(100000000 + i);
@@ -214,7 +177,52 @@ const maintenance = async () =>
   });
 try {
   await start();
-  if (process.argv.includes("--draw")) {
+  if (
+    process.argv.includes("--stable") ||
+    process.argv.includes("--long") ||
+    process.argv.includes("--history")
+  ) {
+    const suite = process.argv.includes("--history")
+      ? "history91"
+      : "stability91";
+    await (
+      await import("./" + suite + ".mjs")
+    ).run({
+      db,
+      url,
+      secret,
+      pwd,
+      ok,
+      request,
+      reserve,
+      get,
+      sessions,
+      maintenance,
+      base,
+      buyer,
+      dir,
+    });
+  } else if (process.argv.includes("--journey")) {
+    await (
+      await import("./journey9.mjs")
+    ).journey({
+      db,
+      url,
+      pwd,
+      secret,
+      ok,
+      request,
+      reserve,
+      get,
+      sessions,
+      maintenance,
+      base,
+      buyer,
+    });
+  } else if (process.argv.includes("--scale")) {
+    const { scale } = await import("./draw-scale.mjs");
+    await scale({ db, url, pwd, ok });
+  } else if (process.argv.includes("--draw")) {
     const { auditDraw } = await import("./audit-draw.mjs");
     await auditDraw({
       db,
@@ -222,8 +230,7 @@ try {
       pwd,
       ok,
       restart: async () => {
-        worker.kill();
-        await sleep(1500);
+        await worker.stop();
         await start();
         return url;
       },
@@ -260,8 +267,7 @@ try {
       sessions,
       maintenance,
       restart: async () => {
-        worker.kill();
-        await sleep(1500);
+        await worker.stop();
         await start();
         return url;
       },
@@ -335,17 +341,20 @@ try {
     ok("tabela indisponível sem pedido parcial");
     const users = await sessions(100);
     const run = async (n, fn) => Promise.all(users.slice(0, n).map(fn));
+    globalThis.qaPhase = "C";
     const a = await run(50, (s, i) => request(reserve("a", [33], 0, i), s));
     assert.equal(a.filter((r) => r.order).length, 1, summary(a));
     assert.equal(count("a"), 1);
     assert.equal(tickets("a"), 1);
     assert.equal(a.filter((r) => r.http === 409).length, 49);
     ok("A · 50 compradores disputam um número " + summary(a));
+    globalThis.qaPhase = "B";
     const b = await run(100, (s, i) => request(reserve("b", [], 1, i), s));
     assert.equal(b.filter((r) => r.order).length, 100, summary(b));
     assert.equal(new Set(b.map((r) => r.order.numbers[0])).size, 100);
     assert.equal(tickets("b"), 100);
     ok("B · 100 automáticos simultâneos em 100.000 posições " + summary(b));
+    globalThis.qaPhase = "";
     const same = reserve("c", [], 3);
     const replies = await run(20, () => request(same, users[0]));
     assert.equal(replies.filter((r) => r.order).length, 20, summary(replies));
@@ -425,18 +434,20 @@ try {
         !publicInfo.includes(replies[0].order.code) &&
         !publicInfo.includes(buyer.phone),
     );
-    assert.ok(!logs.includes(buyer.phone) && !logs.includes(buyer.cpf));
+    assert.ok(
+      !worker.log.includes(buyer.phone) && !worker.log.includes(buyer.cpf),
+    );
     ok("API pública e logs sem identificação do comprador");
-    worker.kill();
-    await sleep(1500);
+    await worker.stop();
     await start();
+    globalThis.qaPhase = "J";
     const restored = await get("c", users[0]);
     assert.deepEqual(restored.order.numbers, replies[0].order.numbers);
     assert.equal(restored.order.expires, replies[0].order.expires);
     ok("persistência após reinício do Worker");
   }
 } finally {
-  worker?.kill();
+  await worker?.stop();
   db.close();
   writeFileSync(dir + "/report.json", JSON.stringify(results, null, 2));
   console.log(dir);

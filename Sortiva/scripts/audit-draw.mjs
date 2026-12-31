@@ -1,3 +1,4 @@
+import {frames91} from "./frames91.mjs"
 import { seedDraw, sha } from "./draw-demo.mjs";
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -138,6 +139,7 @@ export async function auditDraw({ db, url, pwd, ok, restart }) {
   const pend = await api(open.id, "prepare");
   assert.equal(pend.stats.reserved, 1);
   assert.equal(pend.stats.blocked, 1);
+  globalThis.qaPhase="F";
   const close = fetchApi(
     { action: "numbered", op: "close", id: open.id, version: 1 },
     one,
@@ -148,6 +150,7 @@ export async function auditDraw({ db, url, pwd, ok, restart }) {
     oid,
   );
   assert.equal((await close).status, 200);
+  globalThis.qaPhase="";
   assert.equal((await api(open.id, "prepare")).stats.total, 3);
   ok("D · confirmação concorrente ao fechamento, reserva e bloqueio");
   const p = await api(good.id, "prepare"),
@@ -166,11 +169,13 @@ export async function auditDraw({ db, url, pwd, ok, restart }) {
   const gross = query(
     "select sum(amount) gross from numbered_orders where paid is not null",
   ).gross;
+  globalThis.qaPhase="G";
   const requests = await Promise.all(
     Array.from({ length: 20 }, (_, i) =>
       api(good.id, "start", {}, i % 2 ? one : two),
     ),
   );
+  globalThis.qaPhase="";
   const selected = query("select * from draw_official where drawId=?", good.id);
   assert.equal(new Set(requests.map((x) => x.ref)).size, 1);
   assert.equal(selected.ref, requests[0].ref);
@@ -347,7 +352,7 @@ export async function auditDraw({ db, url, pwd, ok, restart }) {
       await snap("preparacao");
       await page.getByText("Modo apresentação", { exact: true }).click();
       await page.waitForSelector(".stage8 canvas");
-      await snap("repouso");
+      await snap("repouso");await frames91(page,engine,"desktop","idle");
       await page.getByLabel("Ativar som").click();
       await page.getByText("Iniciar sorteio", { exact: true }).click();
       await page.waitForSelector(".count8:not(:empty)");
@@ -367,29 +372,14 @@ export async function auditDraw({ db, url, pwd, ok, restart }) {
         );
         ok("B · recarga durante o giro");
       }
-      const frames = await page.evaluate(
-        () =>
-          new Promise((resolve) => {
-            let frames = 0;
-            const start = performance.now();
-            function tick(t) {
-              frames++;
-              if (t - start > 1100)
-                resolve([
-                  Math.round((frames * 1000) / (t - start)),
-                  document.querySelectorAll(".stage8 *").length,
-                ]);
-              else requestAnimationFrame(tick);
-            }
-            requestAnimationFrame(tick);
-          }),
-      );
+      const frames=await frames91(page,engine,"desktop");
       console.log(engine.name(), "fps, elementos", frames);
       await sleep(Math.max(0, live.ends - Date.now() - 970));
       await snap("freio");
       await page.waitForSelector(".stopped8");
       await snap("parada");
       await page.waitForSelector(".curtain8");
+      await page.waitForTimeout(520);
       await snap("vitoria");
       assert.ok(
         await page

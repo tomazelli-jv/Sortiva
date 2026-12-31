@@ -1,0 +1,27 @@
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {period} from "../app/admin-model.ts";
+import {summary} from "../app/admin-query.ts";
+const time=s=>Date.parse(s+"T03:00:00Z")
+const db=new DatabaseSync(":memory:")
+db.exec("create table scoped(id,created,paid,amount,fee,quantity,participant,code,situation);create table admin_refunds(orderId,amount,at)")
+const [a,b]=period(7,0,"2024-02-29","2024-02-29")
+assert.deepEqual([a,b],[time("2024-02-29"),time("2024-03-01")])
+assert.ok(Number.isNaN(period(7,0,"2025-02-29","2025-03-01")[0]))
+console.log("PASS ano bissexto")
+assert.deepEqual(period(5,time("2025-01-02"),"",""),[time("2024-12-01"),time("2025-01-01")])
+assert.equal(period(0,time("2025-01-01")-1,"","")[0],time("2024-12-31"))
+console.log("PASS virada do dia, mês e ano em São Paulo")
+const query=(x,y)=>db.prepare(summary(x,y)).get()
+const empty=query(a,b)
+assert.equal(empty.gross,0);assert.equal(empty.average,null);assert.equal(empty.conversion,null)
+console.log("PASS período vazio")
+const insert=db.prepare("insert into scoped values(?,?,?,?,?,?,'p','code','paid')")
+insert.run(1,a-1,a,1000,30,2);insert.run(2,a,b-1,500,null,1);insert.run(3,b-1,b,500,0,1)
+const m=query(a,b)
+assert.deepEqual([m.gross,m.net,m.fees,m.missing,m.buyers,m.average,m.sold,m.orders,m.payments,m.conversion],[1500,1470,30,1,1,750,3,2,2,100])
+console.log("PASS coorte, pagamento posterior, taxa desconhecida e comprador único")
+db.prepare("insert into admin_refunds values(1,300,?)").run(b)
+assert.equal(query(a,b).refunds,0);assert.equal(query(b,b+1).net,200)
+console.log("PASS devolução posterior e limite exclusivo")
+db.close()

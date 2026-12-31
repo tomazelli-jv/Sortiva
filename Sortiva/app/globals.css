@@ -399,6 +399,10 @@ dialog.preview {
     0 12px 30px #080510aa,
     0 0 45px #8a46ed55;
 }
+.qaRecovery {max-width:32rem;margin:12vh auto;padding:2rem;background:#201632;border-radius:22px;color:#fff}
+.qaRecovery a,.qaRecovery button{display:inline-block;padding:14px 20px;border-radius:14px;background:#7034c8;color:white;margin:6px}
+:focus-visible{outline:3px solid #fbbc46;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html body *,html body *::before,html body *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.stage8 .rim i{display:none}}
 .rim canvas {
   display: block;
   width: 100%;

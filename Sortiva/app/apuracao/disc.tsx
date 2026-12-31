@@ -36,11 +36,22 @@ export default function Disc({
       pin = needle.current!,
       slots = prep.slots.map((x) => ({ ...x })),
       n = slots.length;
+    const fit = () =>
+      Math.min(
+        1600,
+        Math.max(
+          640,
+          Math.ceil(wheel.clientWidth * Math.max(1.25, devicePixelRatio)),
+        ),
+      );
+    wheel.width = wheel.height = fit();
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pad = (x: number) =>
       String(x).padStart(
         String(prep.meta.first + prep.meta.count - 1).length,
         "0",
       );
+    const formatted = slots.map(x=>"Nº "+pad(x.number));
     const repaint = (win = -1) =>
       paint(
         wheel,
@@ -100,6 +111,7 @@ export default function Disc({
             : d.target.idx;
           if (adaptive) {
             slots[target] = d.target;
+            formatted[target]="Nº "+pad(d.target.number);
             repaint();
             last = -1;
           }
@@ -111,26 +123,28 @@ export default function Disc({
             ? cruise(ms)
             : brake(cruise(braking), progress, n, target);
         const i = pointed(next, n);
-        wheel.style.transform = "rotate(" + next + "turn)";
+        if(next!==angle)wheel.style.transform = "translateZ(0) rotate(" + next + "turn)";
         if (i !== last) {
           const entry = slots[i];
-          label.current!.textContent = entry.label;
-          num.current!.textContent = "Nº " + pad(entry.number);
-          if (last >= 0) {
+          if(label.current!.textContent!==entry.label)label.current!.textContent = entry.label;
+          num.current!.textContent = formatted[i];
+          if (last >= 0 && ms-lastSound>45) {
             const force = Math.min(
               9,
               1.5 +
                 (Math.abs(next - angle) * 2800) / Math.max(1, ms - previous),
             );
             impulse?.cancel();
-            impulse = pin.animate?.(
-              [
-                { transform: "rotate(0deg)" },
-                { transform: "rotate(" + force + "deg)", offset: 0.25 },
-                { transform: "rotate(0deg)" },
-              ],
-              { duration: 95, easing: "ease-out" },
-            );
+            impulse = reduced
+              ? undefined
+              : pin.animate?.(
+                  [
+                    { transform: "rotate(0deg)" },
+                    { transform: "rotate(" + force + "deg)", offset: 0.25 },
+                    { transform: "rotate(0deg)" },
+                  ],
+                  { duration: 95, easing: "ease-out" },
+                );
             if (ms - lastSound > 45) {
               tone(970, 0.028);
               lastSound = ms;

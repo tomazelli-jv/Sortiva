@@ -265,7 +265,7 @@ export const drawRuns = sqliteTable(
     actor: text().notNull(),
     engine: text().notNull(),
   },
-  (t) => [check("snapshot_volume", sql`total BETWEEN 1 AND 100000`)],
+  () => [check("snapshot_volume", sql`total BETWEEN 1 AND 100000`)],
 );
 export const drawEntries = sqliteTable(
   "draw_entries",
@@ -367,3 +367,20 @@ export const buyerAccess = sqliteTable("buyer_access", {
   action: text().notNull(),
   at: integer().notNull(),
 });
+export const buyerHistory = sqliteTable(
+  "buyer_history",
+  {
+    orderId: text()
+      .primaryKey()
+      .references(() => checkout.orderId, { onDelete: "cascade" }),
+    participant: text().notNull(),
+    recipient: text(),
+    device: text().notNull(),
+    created: integer().notNull(),
+    code: text().notNull(),
+  },
+  (t) => [
+    index("history_device").on(t.device, t.created, t.code),
+    index("history_verified").on(t.participant, t.recipient, t.created, t.code),
+  ],
+);

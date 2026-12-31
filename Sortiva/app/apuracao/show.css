@@ -371,3 +371,6 @@
     align-items: safe center;
   }
 }
+.stage8 .needle {will-change:transform}
+.stage8 .candidate8,.stage8 .number8 {contain:layout paint}
+

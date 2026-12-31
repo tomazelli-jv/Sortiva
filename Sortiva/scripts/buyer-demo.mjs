@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync } from "node:fs";
 import { createHash, createDecipheriv } from "node:crypto";
 export function demoDb() {
-  const dir = "outputs/public-demo/state/v3/d1/miniflare-D1DatabaseObject/";
+  const dir = (/^qa9-\d+$/.test(process.env.SORTIVA_QA_DIR || "") ? "outputs/"+process.env.SORTIVA_QA_DIR : "outputs/public-demo") + "/state/v3/d1/miniflare-D1DatabaseObject/";
   const file = readdirSync(dir).find((n) => /^[0-9a-f]{64}\.sqlite$/.test(n));
   if (!file) throw Error("Base de demonstração indisponível");
   const db = new DatabaseSync(dir + file);
@@ -52,7 +52,7 @@ export const buyer = {
 export async function seed({
   db,
   secret,
-  url = "http://127.0.0.1:5293",
+  url = (process.env.SORTIVA_QA_PORT === "5294" ? "http://127.0.0.1:5294" : "http://127.0.0.1:5293") + "",
   slug = "fone-aura-prata",
   testing = false,
 }) {

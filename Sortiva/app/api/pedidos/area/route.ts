@@ -1,3 +1,4 @@
+import { history } from "../../../history";
 import { env } from "cloudflare:workers";
 import {
   authenticate,
@@ -116,23 +117,19 @@ export async function POST(req: Request) {
     )
       return unavailable();
     await sweep(db);
+    if (list || group)
+      return history(db, b, device, identity, secret).catch(() =>
+        response({ error: "Não foi possível consultar suas compras." }, 503),
+      );
     const scope = identity ? "o.participant=?" : "x.sessionHash=?";
-    const filter = list
-      ? ""
-      : group
-        ? " AND o.drawId=(SELECT drawId FROM numbered_orders JOIN order_details ON id=orderId WHERE code=?)"
-        : " AND x.code=?";
-    const args = [
-      identity?.participant ?? device,
-      ...(list ? [] : [String(b.code)]),
-    ];
+    const filter = " AND x.code=?";
+    const args = [identity?.participant ?? device, String(b.code)];
     const { results } = await db
       .prepare(
-        `SELECT x.sessionHash,x.name,x.contact,x.code,x.quantity,x.unit,x.cpfMask,x.phoneMask,x.cancelled,x.ruleVersion,iif(${list ? 0 : 1},x.numbers,NULL) numbers,o.amount,o.created,o.expires,o.paid,o.status,l.slug,d.status draw,d.ends,pub.number winner,pub.label winnerName,iif(pub.buyer=o.participant AND pub.orderId=o.id,1,0) won,length(json_extract(d.config,'$.cover')) cover,json_remove(d.config,'$.cover','$.images','$.description','$.prizeDescription') cfg,f.state paymentState FROM numbered_orders o JOIN order_details x ON x.orderId=o.id JOIN numbered_draws d ON d.id=o.drawId JOIN numbered_links l ON l.drawId=d.id LEFT JOIN pix_control f ON f.orderId=o.id LEFT JOIN draw_official pub ON pub.drawId=d.id AND pub.published IS NOT NULL WHERE ${scope}${filter} ORDER BY o.created DESC,x.code`,
+        `SELECT x.sessionHash,x.name,x.contact,x.code,x.quantity,x.unit,x.cpfMask,x.phoneMask,x.cancelled,x.ruleVersion,x.numbers,o.amount,o.created,o.expires,o.paid,o.status,l.slug,d.status draw,d.ends,pub.number winner,pub.label winnerName,iif(pub.buyer=o.participant AND pub.orderId=o.id,1,0) won,length(json_extract(d.config,'$.cover')) cover,json_remove(d.config,'$.cover','$.images','$.description','$.prizeDescription') cfg,f.state paymentState FROM numbered_orders o JOIN order_details x ON x.orderId=o.id JOIN numbered_draws d ON d.id=o.drawId JOIN numbered_links l ON l.drawId=d.id LEFT JOIN pix_control f ON f.orderId=o.id LEFT JOIN draw_official pub ON pub.drawId=d.id AND pub.published IS NOT NULL WHERE ${scope}${filter} ORDER BY o.created DESC,x.code`,
       )
       .bind(...args)
       .all<Row>();
-    const rows: { code: string; [key: string]: unknown }[] = [];
     for (const r of results) {
       const contact = r.contact
         ? JSON.parse(await unseal(secret, r.contact))
@@ -171,17 +168,7 @@ export async function POST(req: Request) {
             ? "late"
             : r.status,
       };
-      if (list) {
-        rows.push({
-          ...item,
-        });
-        continue;
-      }
       const numbers = (JSON.parse(r.numbers) as number[]).sort((a, b) => a - b);
-      if (group) {
-        rows.push({ ...item, numbers: item.status === "paid" ? numbers : [] });
-        continue;
-      }
       if (b.op === "cancel" || b.op === "verify") {
         if (item.status !== "pending" || r.expires <= Date.now())
           return response({ error: "A reserva não está mais ativa." }, 409);
@@ -251,62 +238,7 @@ export async function POST(req: Request) {
         now: Date.now(),
       });
     }
-    if (!list && !rows.some((r) => r.code === b.code)) return unavailable();
-    if (list && !identity && !rows.length) return response({ login: true });
-    const name = results
-      .find((r) => r.code === rows[0]?.code)
-      ?.name.split(" ")[0];
-    const paidRows = rows.filter((i) => i.status === "paid");
-    const stats = {
-      total: rows.length,
-      paid: paidRows.length,
-      quant: paidRows.reduce((n, i) => n + Number(i.quantity), 0),
-      active: new Set(
-        paidRows
-          .filter((i) => !["finished", "cancelled"].includes(String(i.state)))
-          .map((i) => i.slug),
-      ).size,
-      won: paidRows.filter((i) => i.won).length,
-      results: paidRows.some((i) => i.winner != null),
-      pending: rows.filter((i) => i.status === "pending").length,
-    };
-    const page = Number(b.page ?? 0);
-    if (!Number.isSafeInteger(page) || page < 0 || page > 100000)
-      return unavailable();
-    const filtered = list
-      ? rows.filter(
-          (i) =>
-            (!b.filter ||
-              i.status === b.filter ||
-              (b.filter === "done" &&
-                ["expired", "cancelled", "refunded"].includes(
-                  String(i.status),
-                ))) &&
-            (i.title + " " + i.code).toLowerCase().includes(
-              String(b.q || "")
-                .trim()
-                .toLowerCase(),
-            ) &&
-            (!b.from ||
-              Number(i.created) >= Date.parse(b.from + "T00:00:00-03:00")) &&
-            (!b.to ||
-              Number(i.created) <= Date.parse(b.to + "T23:59:59.999-03:00")),
-        )
-      : rows;
-    if (list && b.sort === "old") filtered.reverse();
-    const current = Math.min(
-      page,
-      Math.max(0, Math.ceil(filtered.length / 6) - 1),
-    );
-    return response({
-      stats,
-      count: filtered.length,
-      current,
-      items: list ? filtered.slice(current * 6, current * 6 + 6) : rows,
-      name,
-      verified: !!identity,
-      now: Date.now(),
-    });
+    return unavailable();
   } catch (e) {
     return response(
       { error: "Não foi possível consultar agora. Tente novamente." },

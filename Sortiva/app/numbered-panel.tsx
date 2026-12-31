@@ -160,7 +160,9 @@ export default function Numbered({
       }
     }
     void refresh();
-    const timer = setInterval(refresh, 5000);
+    const timer = setInterval(() => {
+      if (!document.hidden) void refresh();
+    }, 5000);
     return () => {
       controller.abort();
       clearInterval(timer);

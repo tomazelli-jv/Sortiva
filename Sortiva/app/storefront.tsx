@@ -629,7 +629,7 @@ export default function Storefront({
                   <div className="payRow">
                     <button
                       className="expand"
-                      aria-label="Resumo da seleção"
+                      aria-description="Resumo da seleção"
                       aria-expanded={expanded}
                       onClick={() => (qty ? expand(!expanded) : goBack())}
                     >

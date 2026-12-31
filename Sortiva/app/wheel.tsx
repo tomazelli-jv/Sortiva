@@ -18,7 +18,8 @@ export function paint(
 ) {
   const ctx = canvas.getContext("2d")!;
   const step = (2 * Math.PI) / names.length;
-  ctx.setTransform(2, 0, 0, 2, 800, 800);
+  const scale = canvas.width / 800;
+  ctx.setTransform(scale, 0, 0, scale, canvas.width / 2, canvas.height / 2);
   ctx.clearRect(-400, -400, 800, 800);
   names.forEach((name, i) => {
     ctx.save();

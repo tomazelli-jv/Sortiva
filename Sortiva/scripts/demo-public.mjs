@@ -1,9 +1,12 @@
 import { DatabaseSync } from "node:sqlite";
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { empty } from "../app/numbered.ts";
-const dir = "outputs/public-demo",
+const dir =
+    (/^qa9-\d+$/.test(process.env.SORTIVA_QA_DIR || "")
+      ? "outputs/" + process.env.SORTIVA_QA_DIR
+      : "outputs/public-demo") + "",
   state = dir + "/state";
 const cli = [
   "--import",
@@ -116,47 +119,27 @@ else {
     /^CHECKOUT_SECRET=([a-f0-9]{64})/m,
   )?.[1];
   if (!secret) throw Error("Configure CHECKOUT_SECRET.");
-  (await import("./order-maintenance.mjs")).runMaintenance(5293);
-  const worker = spawn(
-    process.execPath,
-    [
-      ...cli,
-      "dev",
-      "--config",
-      "dist/server/wrangler.json",
-      ...params,
-      "--ip",
-      "127.0.0.1",
-      "--port",
-      "5293",
-      "--inspector-port",
-      "0",
-      "--var",
-      "SORTIVA_STAGE:homologacao",
-      "--var",
-      "PAYMENT_PROVIDER:mock",
-      "--var",
-      "PAYMENT_ENVIRONMENT:local",
-      "--var",
-      "LOCAL_PIX:isolated-demo",
-      "--var",
-      "OTP_PROVIDER:demo",
-      "--var",
-      "ADMIN_SHA256:" + hash,
-      "--var",
-      "CHECKOUT_SECRET:" + secret,
-    ],
-    { stdio: ["ignore", "pipe", "pipe"] },
+  (await import("./order-maintenance.mjs")).runMaintenance(
+    process.env.SORTIVA_QA_PORT === "5294" ? 5294 : 5293,
   );
-  for (const stream of [worker.stdout, worker.stderr])
-    stream.on("data", (chunk) => {
-      if (/Ready on|Error|ERROR/.test(chunk.toString()))
-        console.log(
-          chunk
-            .toString()
-            .replaceAll(hash, "[hidden]")
-            .replaceAll(secret, "[hidden]")
-            .slice(-450),
-        );
+  const { serve91 } = await import("./runtime91.mjs");
+  const server = await serve91(
+    state,
+    {
+      SORTIVA_STAGE: "homologacao",
+      PAYMENT_PROVIDER: "mock",
+      PAYMENT_ENVIRONMENT: "local",
+      LOCAL_PIX: "isolated-demo",
+      OTP_PROVIDER: "demo",
+      ADMIN_SHA256: hash,
+      CHECKOUT_SECRET: secret,
+    },
+    process.env.SORTIVA_QA_PORT === "5294" ? 5294 : 5293,
+  );
+  console.log("Ready on", server.url);
+  for (const sig of ["SIGINT", "SIGTERM"])
+    process.once(sig, async () => {
+      await server.stop();
+      process.exit(0);
     });
 }

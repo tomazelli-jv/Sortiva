@@ -15,7 +15,8 @@ export async function authorize(
     header = req.headers.get("x-admin-key") || "",
     now = Date.now();
   const local =
-    ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
+    (!env.SORTIVA_STAGE &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) ||
     env.SORTIVA_STAGE === "homologacao";
   const key = local ? env.ADMIN_SHA256 : env.ADMIN_PRODUCTION_SHA256;
   const reply = (info: object, status: number, cookie?: string) =>
@@ -39,7 +40,11 @@ export async function authorize(
     reply({ error: "Senha incorreta ou sessão expirada." }, 403);
   if (
     !key ||
-    (!local && (!env.ADMIN_SHA256 || key === env.ADMIN_SHA256)) ||
+    (!local &&
+      (env.SORTIVA_STAGE !== "production" ||
+        url.protocol !== "https:" ||
+        !!env.ADMIN_SHA256)) ||
+    !/^[a-f0-9]{64}$/.test(key) ||
     (origin && origin !== url.origin) ||
     !header.startsWith("Bearer ")
   )
@@ -73,7 +78,11 @@ export async function authorize(
       log,
     ]);
     return reply(
-      { numbered: import.meta.env.DEV || env.SORTIVA_STAGE === "homologacao" },
+      {
+        numbered:
+          env.SORTIVA_STAGE === "homologacao" ||
+          (!env.SORTIVA_STAGE && import.meta.env.DEV),
+      },
       200,
       token,
     );

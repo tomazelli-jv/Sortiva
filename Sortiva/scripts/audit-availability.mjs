@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
-const dir = "outputs/public-demo/state/v3/d1/miniflare-D1DatabaseObject";
+const dir = (/^qa9-\d+$/.test(process.env.SORTIVA_QA_DIR || "") ? "outputs/"+process.env.SORTIVA_QA_DIR : "outputs/public-demo") + "/state/v3/d1/miniflare-D1DatabaseObject";
 const db = new DatabaseSync(
   join(
     dir,
@@ -21,7 +21,7 @@ const browser = await chromium.launch({ channel: "chrome" });
 let inserted = false;
 try {
   const p = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-  await p.goto("http://127.0.0.1:5293/sorteio/fone-aura-prata");
+  await p.goto((process.env.SORTIVA_QA_PORT === "5294" ? "http://127.0.0.1:5294" : "http://127.0.0.1:5293") + "/sorteio/fone-aura-prata");
   await p.locator("#ticket-1").waitFor();
   const go = p.locator('input[aria-label="Ir para página"]');
   await go.fill("2");
